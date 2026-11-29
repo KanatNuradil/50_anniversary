@@ -86,9 +86,7 @@ musicToggle.addEventListener("click", async () => {
 // 5. Автоформатирование телефона +7 (___) ___-__-__
 const phoneInput = document.getElementById("guestPhone");
 phoneInput.addEventListener("input", e => {
-  let digits = e.target.value.replace(/\D/g, "");
-  if (digits.startsWith("7") || digits.startsWith("8")) digits = digits.substring(1);
-  digits = digits.substring(0, 10);
+  const digits = e.target.value.replace(/\D/g, "").substring(0, 10);
 
   let formatted = "+7";
   if (digits.length > 0) formatted += " (" + digits.substring(0, 3);
