@@ -85,33 +85,45 @@ musicToggle.addEventListener("click", async () => {
 
 // 5. Автоформатирование телефона +7 (___) ___-__-__
 const phoneInput = document.getElementById("guestPhone");
+
+phoneInput.addEventListener("focus", () => {
+  if (!phoneInput.value.startsWith("+7")) {
+    phoneInput.value = "+7 ";
+  }
+});
+
 phoneInput.addEventListener("input", e => {
   let raw = e.target.value;
 
-  // Убираем префикс "+7", если он уже стоит, чтобы не считать его за первую цифру номера
+  // Если пользователь стер всё — возвращаем базовый "+7 "
+  if (!raw || raw === "+") {
+    e.target.value = "+7 ";
+    return;
+  }
+
+  // Убираем начальный "+7", чтобы не считать его цифрой номера
   if (raw.startsWith("+7")) {
     raw = raw.slice(2);
   }
 
-  let digits = raw.replace(/\D/g, "");
+  const digits = raw.replace(/\D/g, "");
 
-  // Если вставили номер целиком с ведущей 8 или 7 (11 цифр) — убираем первую
-  if (digits.length === 11 && (digits.startsWith("7") || digits.startsWith("8"))) {
-    digits = digits.slice(1);
-  }
-
-  digits = digits.slice(0, 10);
-
+  // Если цифр после +7 пока нет — оставляем "+7 "
   if (digits.length === 0) {
-    e.target.value = "";
+    e.target.value = "+7 ";
     return;
   }
 
+  // Форматируем первые 10 цифр в привычный вид, а всё, что дальше — дописываем без обрезки
+  const head = digits.slice(0, 10);
+  const tail = digits.slice(10);
+
   let formatted = "+7";
-  if (digits.length > 0) formatted += " (" + digits.slice(0, 3);
-  if (digits.length >= 4) formatted += ") " + digits.slice(3, 6);
-  if (digits.length >= 7) formatted += "-" + digits.slice(6, 8);
-  if (digits.length >= 9) formatted += "-" + digits.slice(8, 10);
+  if (head.length > 0) formatted += " (" + head.slice(0, 3);
+  if (head.length >= 4) formatted += ") " + head.slice(3, 6);
+  if (head.length >= 7) formatted += "-" + head.slice(6, 8);
+  if (head.length >= 9) formatted += "-" + head.slice(8, 10);
+  if (tail.length > 0) formatted += tail;
 
   e.target.value = formatted;
 });
