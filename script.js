@@ -85,16 +85,47 @@ musicToggle.addEventListener("click", async () => {
 
 // 5. Автоформатирование телефона +7 (___) ___-__-__
 const phoneInput = document.getElementById("guestPhone");
+
+phoneInput.addEventListener("focus", () => {
+  if (!phoneInput.value.startsWith("+7")) {
+    phoneInput.value = "+7 ";
+  }
+});
+
 phoneInput.addEventListener("input", e => {
-  const digits = e.target.value.replace(/\D/g, "").substring(0, 10);
+  let raw = e.target.value;
+
+  // Если пользователь стер всё — возвращаем базовый "+7 "
+  if (!raw || raw === "+") {
+    e.target.value = "+7 ";
+    return;
+  }
+
+  // Убираем начальный "+7", чтобы не считать его цифрой номера
+  if (raw.startsWith("+7")) {
+    raw = raw.slice(2);
+  }
+
+  const digits = raw.replace(/\D/g, "");
+
+  // Если цифр после +7 пока нет — оставляем "+7 "
+  if (digits.length === 0) {
+    e.target.value = "+7 ";
+    return;
+  }
+
+  // Форматируем первые 10 цифр в привычный вид, а всё, что дальше — дописываем без обрезки
+  const head = digits.slice(0, 10);
+  const tail = digits.slice(10);
 
   let formatted = "+7";
-  if (digits.length > 0) formatted += " (" + digits.substring(0, 3);
-  if (digits.length >= 4) formatted += ") " + digits.substring(3, 6);
-  if (digits.length >= 7) formatted += "-" + digits.substring(6, 8);
-  if (digits.length >= 9) formatted += "-" + digits.substring(8, 10);
+  if (head.length > 0) formatted += " (" + head.slice(0, 3);
+  if (head.length >= 4) formatted += ") " + head.slice(3, 6);
+  if (head.length >= 7) formatted += "-" + head.slice(6, 8);
+  if (head.length >= 9) formatted += "-" + head.slice(8, 10);
+  if (tail.length > 0) formatted += tail;
 
-  e.target.value = digits.length > 0 ? formatted : "";
+  e.target.value = formatted;
 });
 
 // 6. Отправка ответов формы в Google Sheets
